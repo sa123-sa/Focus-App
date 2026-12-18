@@ -1,531 +1,818 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>My Daily Schedule</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        gray: {
-                            850: '#1f2937',
-                            900: '#111827',
-                            950: '#030712',
-                        },
-                        primary: '#6366f1', // Indigo
-                        accent: '#10b981', // Emerald
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom Toggle Switch Styles */
-        .toggle-checkbox:checked {
-            right: 0;
-            border-color: #6366f1;
-        }
-        .toggle-checkbox:checked + .toggle-label {
-            background-color: #6366f1;
-        }
-        .toggle-checkbox {
-            right: 0;
-            z-index: 1;
-            border-color: #e5e7eb;
-            transition: all 0.3s;
-        }
-        .toggle-label {
-            width: 3rem;
-            height: 1.5rem;
-            background-color: #4b5563;
-            border-radius: 9999px;
-            transition: all 0.3s;
-        }
-        .toggle-circle {
-            width: 1.25rem;
-            height: 1.25rem;
-            background-color: white;
-            border-radius: 50%;
-            top: 0.125rem;
-            left: 0.125rem;
-            transition: all 0.3s;
-        }
-        .toggle-checkbox:checked ~ .toggle-circle {
-            transform: translateX(1.5rem);
-        }
-        
-        /* Prevent pull-to-refresh on mobile */
-        body {
-            overscroll-behavior-y: contain;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Murshidabad University — Weekly & Daily Routine</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #162d50;
+      --primary: #2563eb;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
 
-        /* Hide scrollbar for clean look */
-        ::-webkit-scrollbar {
-            width: 0px;
-            background: transparent;
-        }
-    </style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .header p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active { opacity: 0.8; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-light { background: #e2e8f0; color: #0f172a; }
+    .btn-red { background: #fee2e2; color: #b91c1c; }
+
+    .tabs {
+      display: flex;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 0 12px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      max-width: 280px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 12px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .panel {
+      display: none;
+      padding: 16px;
+    }
+
+    .panel.active { display: block; }
+
+    /* Weekly Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 9px 7px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    td.day-cell {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: var(--navy);
+      width: 105px;
+    }
+
+    .w-slot {
+      padding: 7px 8px;
+      border-radius: 7px;
+      border-left: 4px solid;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.79rem;
+    }
+
+    .w-slot span {
+      display: block;
+      font-weight: 500;
+      font-size: 0.72rem;
+      margin-top: 2px;
+      opacity: 0.9;
+    }
+
+    .w-empty { color: #94a3b8; }
+
+    /* Daily Controls */
+    .day-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-pill {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .day-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 115px 115px 1fr auto auto;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .add-form input[type="time"],
+    .add-form input[type="text"] {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      width: 100%;
+      background: #fff;
+    }
+
+    .color-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .color-wrap input[type="color"] {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 2px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .daily-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .daily-head h2 {
+      font-size: 1rem;
+      color: var(--navy);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* Timeline List */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .task-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border-left: 6px solid;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      border-right: 1px solid rgba(15, 23, 42, 0.08);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .task-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-time {
+      font-weight: 700;
+      font-size: 0.82rem;
+      min-width: 135px;
+      white-space: nowrap;
+      color: #0f172a;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      word-break: break-word;
+      outline: none;
+    }
+
+    .task-title:focus {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .task-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #1e293b;
+    }
+
+    .task-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .row-color {
+      width: 26px;
+      height: 26px;
+      border: 1px solid rgba(0, 0, 0, 0.2);
+      border-radius: 50%;
+      padding: 0;
+      cursor: pointer;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .del-btn {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      color: #b91c1c;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .lock-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .add-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .add-form input[type="text"] {
+        grid-column: span 2;
+      }
+      .task-time {
+        min-width: 100%;
+      }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .actions, .tabs, .day-bar, .add-form, .hint, .task-controls, .btn-red { display: none !important; }
+      .app { box-shadow: none; border: none; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
 </head>
-<body class="bg-gray-950 text-white font-sans antialiased h-screen flex flex-col overflow-hidden selection:bg-primary selection:text-white">
-
-    <!-- Initialization Screen (Required to unlock Audio/Vibrate policies in browsers) -->
-    <div id="init-screen" class="absolute inset-0 z-50 bg-gray-950 flex flex-col items-center justify-center p-6 text-center">
-        <h1 class="text-3xl font-bold mb-4 text-primary">My Schedule</h1>
-        <p class="text-gray-400 mb-8">Keep track of your Namaz, University, and Study routines with smart alerts.</p>
-        <button id="start-app-btn" class="bg-primary hover:bg-indigo-500 text-white font-semibold py-4 px-8 rounded-full shadow-lg shadow-primary/30 transition-all transform active:scale-95 text-lg">
-            Launch Application
-        </button>
+<body>
+  <div class="app" id="captureArea">
+    <div class="header">
+      <div>
+        <h1>MURSHIDABAD UNIVERSITY — ROUTINE PLANNER</h1>
+        <p>B.Sc. Sem III (2026–2027) | Major: Chemistry, Minor: Mathematics</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-green" onclick="downloadPNG()">Download PNG</button>
+        <button type="button" class="btn btn-light" onclick="window.print()">Print / PDF</button>
+      </div>
     </div>
 
-    <!-- App Header -->
-    <header class="pt-6 pb-2 px-4 bg-gray-900 shadow-md z-10 flex-shrink-0">
-        <div class="flex justify-between items-center mb-4">
-            <h1 class="text-2xl font-bold tracking-tight">Routine</h1>
-            <div id="current-time-display" class="text-primary font-mono text-xl font-semibold">00:00</div>
-        </div>
-        
-        <!-- Tabs -->
-        <nav class="flex space-x-2 overflow-x-auto pb-2 -mx-2 px-2 no-scrollbar" id="tabs-container">
-            <button data-tab="daily" class="tab-btn active px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-primary text-white shadow-sm transition-colors">Daily & Namaz</button>
-            <button data-tab="university" class="tab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors">University</button>
-            <button data-tab="study" class="tab-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap bg-gray-800 text-gray-300 hover:bg-gray-700 transition-colors">Self Study</button>
-        </nav>
-    </header>
-
-    <!-- Schedule List Area -->
-    <main class="flex-1 overflow-y-auto p-4 space-y-4 pb-24 relative" id="schedule-list">
-        <!-- JS will populate items here -->
-    </main>
-
-    <!-- Floating Action Button -->
-    <button id="fab-add" class="fixed bottom-6 right-6 w-14 h-14 bg-accent hover:bg-emerald-400 text-white rounded-full shadow-xl shadow-accent/20 flex items-center justify-center text-3xl font-light z-20 transition-transform active:scale-90">
-        +
-    </button>
-
-    <!-- Add/Edit Modal -->
-    <div id="modal-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden opacity-0 transition-opacity">
-        <div class="absolute bottom-0 left-0 right-0 bg-gray-900 rounded-t-3xl p-6 transform translate-y-full transition-transform duration-300 flex flex-col max-h-[90vh]" id="modal-content">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-xl font-bold" id="modal-title">Add Schedule</h2>
-                <button id="modal-close" class="text-gray-400 hover:text-white p-2 text-xl">&times;</button>
-            </div>
-            
-            <div class="space-y-5 overflow-y-auto pb-8">
-                <div>
-                    <label class="block text-sm font-medium text-gray-400 mb-1">Title</label>
-                    <input type="text" id="input-title" placeholder="e.g., Fajr Prayer" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
-                </div>
-                
-                <div>
-                    <label class="block text-sm font-medium text-gray-400 mb-1">Time</label>
-                    <input type="time" id="input-time" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-400 mb-1">Category</label>
-                    <select id="input-category" class="w-full bg-gray-800 border border-gray-700 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none transition-colors">
-                        <option value="daily">Daily & Namaz</option>
-                        <option value="university">University Routine</option>
-                        <option value="study">Self Study</option>
-                    </select>
-                </div>
-
-                <div class="bg-gray-850 rounded-xl p-4 space-y-4 border border-gray-800">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-3">
-                            <span class="text-xl">🔊</span>
-                            <span class="font-medium">Sound (Beep)</span>
-                        </div>
-                        <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
-                            <input type="checkbox" id="input-sound" checked class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer opacity-0"/>
-                            <label for="input-sound" class="toggle-label block overflow-hidden cursor-pointer"></label>
-                            <div class="toggle-circle absolute pointer-events-none shadow-sm"></div>
-                        </div>
-                    </div>
-                    <div class="w-full h-[1px] bg-gray-700"></div>
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center space-x-3">
-                            <span class="text-xl">📳</span>
-                            <span class="font-medium">Vibration</span>
-                        </div>
-                        <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
-                            <input type="checkbox" id="input-vibrate" checked class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer opacity-0"/>
-                            <label for="input-vibrate" class="toggle-label block overflow-hidden cursor-pointer"></label>
-                            <div class="toggle-circle absolute pointer-events-none shadow-sm"></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <button id="save-btn" class="w-full bg-primary hover:bg-indigo-500 text-white font-bold py-4 rounded-xl shadow-lg transition-colors mt-4">
-                    Save Schedule
-                </button>
-            </div>
-        </div>
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="btnWeekly" onclick="switchTab('weekly')">Weekly (Fixed Uni)</button>
+      <button type="button" class="tab-btn" id="btnDaily" onclick="switchTab('daily')">Daily (Wake Up to Sleep)</button>
     </div>
 
-    <!-- Active Alarm Overlay -->
-    <div id="active-alarm-screen" class="fixed inset-0 bg-primary/95 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-6 text-center shadow-2xl">
-        <div class="animate-pulse mb-6">
-            <div class="w-32 h-32 bg-white/20 rounded-full flex items-center justify-center">
-                <span class="text-6xl">⏰</span>
-            </div>
-        </div>
-        <h2 id="alarm-time-display" class="text-5xl font-mono font-bold text-white mb-2 shadow-sm">00:00</h2>
-        <h3 id="alarm-title-display" class="text-3xl font-semibold text-indigo-100 mb-12 shadow-sm">Alarm Title</h3>
-        
-        <button id="stop-alarm-btn" class="bg-white text-primary font-bold text-xl py-5 px-12 rounded-full shadow-2xl hover:scale-105 transition-transform">
-            STOP ALARM
-        </button>
+    <!-- WEEKLY FIXED UNIVERSITY TAB -->
+    <div class="panel active" id="panelWeekly">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>10:30 – 11:30 AM</th>
+              <th>11:30 AM – 12:30 PM</th>
+              <th>12:30 – 1:30 PM</th>
+              <th>1:30 – 2:00 PM</th>
+              <th>2:00 – 3:00 PM</th>
+              <th>3:00 – 4:00 PM</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyBody"></tbody>
+        </table>
+      </div>
     </div>
 
-    <!-- Application Logic -->
-    <script>
-        // --- Data & State ---
-        const defaultData = [
-            // Daily & Namaz
-            { id: '1', title: 'Wake Up Alarm', time: '04:30', category: 'daily', sound: true, vibrate: true },
-            { id: '2', title: 'Fajr', time: '04:50', category: 'daily', sound: true, vibrate: true },
-            { id: '3', title: 'Dhuhr', time: '12:30', category: 'daily', sound: true, vibrate: true },
-            { id: '4', title: 'Asr', time: '15:45', category: 'daily', sound: true, vibrate: true },
-            { id: '5', title: 'Maghrib', time: '17:15', category: 'daily', sound: true, vibrate: true },
-            { id: '6', title: 'Isha', time: '18:45', category: 'daily', sound: true, vibrate: true },
-            { id: '7', title: 'Sleep', time: '22:30', category: 'daily', sound: false, vibrate: true },
-            // University
-            { id: '8', title: 'Chemistry Major', time: '09:00', category: 'university', sound: true, vibrate: true },
-            { id: '9', title: 'Physics Minor', time: '10:30', category: 'university', sound: true, vibrate: true },
-            { id: '10', title: 'Mathematics Minor', time: '11:30', category: 'university', sound: true, vibrate: true },
-            { id: '11', title: 'SEC Analytical Chem', time: '14:00', category: 'university', sound: true, vibrate: true },
-            // Study
-            { id: '12', title: 'Evening Study Block 1', time: '19:30', category: 'study', sound: false, vibrate: true },
-            { id: '13', title: 'Evening Study Block 2', time: '21:00', category: 'study', sound: false, vibrate: true },
-        ];
+    <!-- DAILY FULL-DAY TAB -->
+    <div class="panel" id="panelDaily">
+      <div class="day-bar" id="dayBar"></div>
 
-        let schedules = [];
-        let currentTab = 'daily';
-        let audioContext = null;
-        let alarmInterval = null;
-        let currentEditingId = null;
-        
-        // Prevent alarms from repeatedly firing in the same minute
-        let lastTriggeredRecord = null; 
+      <form class="add-form" onsubmit="addCustomTask(event)">
+        <input type="time" id="startTime" value="07:30" required title="Start Time" />
+        <input type="time" id="endTime" value="09:00" title="End Time (Optional)" />
+        <input type="text" id="taskInput" placeholder="e.g. Major Tuition - AR Sir, Math Tuition, Self Study, Dinner..." required oninput="previewAutoColor()" />
+        <div class="color-wrap" title="Auto-selected colour (tap to override)">
+          <input type="color" id="colorInput" value="#22c55e" onchange="manualColorPicked = true" />
+        </div>
+        <button type="submit" class="btn btn-blue">+ Add</button>
+      </form>
 
-        // --- DOM Elements ---
-        const initScreen = document.getElementById('init-screen');
-        const startAppBtn = document.getElementById('start-app-btn');
-        const currentTimeDisplay = document.getElementById('current-time-display');
-        const scheduleList = document.getElementById('schedule-list');
-        const tabs = document.querySelectorAll('.tab-btn');
-        
-        const fabAdd = document.getElementById('fab-add');
-        const modalOverlay = document.getElementById('modal-overlay');
-        const modalContent = document.getElementById('modal-content');
-        const modalClose = document.getElementById('modal-close');
-        
-        const inputTitle = document.getElementById('input-title');
-        const inputTime = document.getElementById('input-time');
-        const inputCategory = document.getElementById('input-category');
-        const inputSound = document.getElementById('input-sound');
-        const inputVibrate = document.getElementById('input-vibrate');
-        const saveBtn = document.getElementById('save-btn');
-        const modalTitle = document.getElementById('modal-title');
-        
-        const activeAlarmScreen = document.getElementById('active-alarm-screen');
-        const alarmTimeDisplay = document.getElementById('alarm-time-display');
-        const alarmTitleDisplay = document.getElementById('alarm-title-display');
-        const stopAlarmBtn = document.getElementById('stop-alarm-btn');
+      <div class="daily-head">
+        <h2 id="dailyHeading">Monday — Full Day Routine</h2>
+        <button type="button" class="btn btn-red" onclick="resetCurrentDay()">Reset Day</button>
+      </div>
+      <div class="hint">Tip: Tap any task text to edit inline. Tap the colour circle on any row to change its colour anytime. Different tuition/teacher names automatically get different colours.</div>
 
-        // --- Initialization ---
-        function initApp() {
-            // Load data from local storage or set defaults
-            const savedData = localStorage.getItem('schedulesApp');
-            if (savedData) {
-                schedules = JSON.parse(savedData);
-            } else {
-                schedules = [...defaultData];
-                saveData();
-            }
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </div>
 
-            renderSchedules();
-            startClock();
+  <script>
+    const STORAGE_PREFIX = "mu_routine_v3_";
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    let activeDay = "Monday";
+    let manualColorPicked = false;
 
-            // Set up event listeners
-            tabs.forEach(tab => {
-                tab.addEventListener('click', () => switchTab(tab.dataset.tab));
-            });
+    // Distinct palette for different tuition teachers
+    const TUITION_PALETTE = [
+      "#0d9488", // Teal
+      "#db2777", // Pink
+      "#ea580c", // Orange
+      "#7c3aed", // Violet
+      "#0284c7", // Sky Blue
+      "#ca8a04", // Amber
+      "#dc2626", // Red
+      "#16a34a", // Green
+      "#4f46e5", // Indigo
+      "#be185d"  // Rose
+    ];
 
-            fabAdd.addEventListener('click', () => openModal());
-            modalClose.addEventListener('click', closeModal);
-            saveBtn.addEventListener('click', saveSchedule);
-            stopAlarmBtn.addEventListener('click', stopAlarm);
+    // Fixed University Routine (Monday to Friday)
+    // colSpan: 2 merges two 1-hour slots for practicals
+    const WEEKLY_FIXED = {
+      Monday: [
+        null,
+        null,
+        { code: "III-M-SA (Room 14)", sub: "Chem Major", color: "#2563eb", start: "12:30", end: "13:30" },
+        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
+        { code: "(3rd)Mi-C12: GD", sub: "Math Minor", color: "#16a34a", start: "14:00", end: "15:00" },
+        null
+      ],
+      Tuesday: [
+        { code: "III-M-BR (Room 21)", sub: "Chem Major", color: "#2563eb", start: "10:30", end: "11:30" },
+        { code: "(3rd)Mi-C12: RB", sub: "Math Minor", color: "#16a34a", start: "11:30", end: "12:30" },
+        { code: "III-M-TKP (Room 14)", sub: "Chem Major", color: "#2563eb", start: "12:30", end: "13:30" },
+        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
+        { code: "III-M(P)-SKG", sub: "Chem Practical", color: "#7c3aed", start: "14:00", end: "16:00", colSpan: 2 }
+      ],
+      Wednesday: [
+        null,
+        { code: "III-M-SB (Room 19)", sub: "Chem Major", color: "#2563eb", start: "11:30", end: "12:30" },
+        null,
+        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
+        null,
+        { code: "(3rd)Mi-C12: NA", sub: "Math Minor", color: "#16a34a", start: "15:00", end: "16:00" }
+      ],
+      Thursday: [
+        { code: "III-M-SN (Room 14)", sub: "Chem Major", color: "#2563eb", start: "10:30", end: "11:30" },
+        { code: "III-M(P)-SB", sub: "Chem Practical", color: "#7c3aed", start: "11:30", end: "13:30", colSpan: 2 },
+        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
+        { code: "(3rd)Mi-C12: SM", sub: "Math Minor", color: "#16a34a", start: "14:00", end: "15:00" },
+        null
+      ],
+      Friday: [
+        null,
+        { code: "III-M-SI (Room 19)", sub: "Chem Major", color: "#2563eb", start: "11:30", end: "12:30" },
+        { code: "III-M-JLP (Room 14)", sub: "Chem Major", color: "#2563eb", start: "12:30", end: "13:30" },
+        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
+        null,
+        null
+      ],
+      Saturday: [],
+      Sunday: []
+    };
 
-            // Close modal when clicking outside
-            modalOverlay.addEventListener('click', (e) => {
-                if (e.target === modalOverlay) closeModal();
-            });
+    function hexToPastel(hex) {
+      const clean = hex.replace("#", "");
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, 0.14)`;
+    }
 
-            startAppBtn.addEventListener('click', () => {
-                // Initialize Audio Context on user interaction to bypass autoplay blocks
-                if (!audioContext) {
-                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                }
-                initScreen.classList.add('hidden');
-            });
+    function hashString(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return Math.abs(hash);
+    }
+
+    function detectAutoStyle(title) {
+      const t = title.toLowerCase().trim();
+
+      if (t.includes("wake") || t.includes("morning")) {
+        return { color: "#f97316", tag: "Wake Up" };
+      }
+      if (t.includes("sleep") || t.includes("bed")) {
+        return { color: "#334155", tag: "Sleep" };
+      }
+      if (t.includes("tuition") || t.includes("sir") || t.includes("mam") || t.includes("madam") || t.includes("teacher") || t.includes("batch")) {
+        const idx = hashString(t) % TUITION_PALETTE.length;
+        return { color: TUITION_PALETTE[idx], tag: "Tuition" };
+      }
+      if (t.includes("practical") || t.includes("lab")) {
+        return { color: "#7c3aed", tag: "Practical" };
+      }
+      if (t.includes("chem") || t.includes("major")) {
+        return { color: "#2563eb", tag: "Chem Major" };
+      }
+      if (t.includes("math") || t.includes("minor")) {
+        return { color: "#16a34a", tag: "Math Minor" };
+      }
+      if (t.includes("study") || t.includes("revision") || t.includes("notes") || t.includes("read")) {
+        return { color: "#d97706", tag: "Self Study" };
+      }
+      if (t.includes("lunch") || t.includes("dinner") || t.includes("breakfast") || t.includes("bath") || t.includes("recess") || t.includes("rest") || t.includes("nap")) {
+        return { color: "#64748b", tag: "Break / Meal" };
+      }
+      return { color: "#4f46e5", tag: "Personal" };
+    }
+
+    function previewAutoColor() {
+      if (manualColorPicked) return;
+      const val = document.getElementById("taskInput").value;
+      if (!val.trim()) return;
+      document.getElementById("colorInput").value = detectAutoStyle(val).color;
+    }
+
+    function formatTime12(hhmm) {
+      if (!hhmm) return "";
+      const [hStr, mStr] = hhmm.split(":");
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    function formatRange(start, end) {
+      const s = formatTime12(start);
+      return end ? `${s} – ${formatTime12(end)}` : s;
+    }
+
+    function timeToMins(hhmm) {
+      if (!hhmm) return 9999;
+      const [h, m] = hhmm.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function getDefaultDayTasks(day) {
+      const tasks = [
+        { id: "wake-" + day, start: "07:00", end: "07:30", title: "Wake Up & Morning Routine", color: "#f97316", tag: "Wake Up", fixed: false },
+        { id: "sleep-" + day, start: "23:00", end: "", title: "Sleep", color: "#334155", tag: "Sleep", fixed: false }
+      ];
+
+      const uniList = WEEKLY_FIXED[day] || [];
+      uniList.forEach((slot, i) => {
+        if (slot) {
+          tasks.push({
+            id: "uni-" + day + "-" + i,
+            start: slot.start,
+            end: slot.end,
+            title: `${slot.code} — ${slot.sub}`,
+            color: slot.color,
+            tag: "University Fixed",
+            fixed: true
+          });
         }
+      });
 
-        // --- Core Functions ---
-        function saveData() {
-            localStorage.setItem('schedulesApp', JSON.stringify(schedules));
-        }
+      return tasks.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
+    }
 
-        function switchTab(tabId) {
-            currentTab = tabId;
-            tabs.forEach(tab => {
-                if (tab.dataset.tab === tabId) {
-                    tab.classList.remove('bg-gray-800', 'text-gray-300');
-                    tab.classList.add('bg-primary', 'text-white');
-                } else {
-                    tab.classList.add('bg-gray-800', 'text-gray-300');
-                    tab.classList.remove('bg-primary', 'text-white');
-                }
-            });
-            renderSchedules();
-        }
+    function loadDayTasks(day) {
+      const raw = localStorage.getItem(STORAGE_PREFIX + day);
+      if (raw) {
+        try { return JSON.parse(raw); } catch (e) {}
+      }
+      return getDefaultDayTasks(day);
+    }
 
-        function renderSchedules() {
-            scheduleList.innerHTML = '';
-            
-            // Filter and sort by time
-            const filtered = schedules
-                .filter(s => s.category === currentTab)
-                .sort((a, b) => a.time.localeCompare(b.time));
+    function saveDayTasks(day, tasks) {
+      tasks.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
+      localStorage.setItem(STORAGE_PREFIX + day, JSON.stringify(tasks));
+    }
 
-            if (filtered.length === 0) {
-                scheduleList.innerHTML = `
-                    <div class="flex flex-col items-center justify-center h-48 text-gray-500">
-                        <span class="text-4xl mb-2">📋</span>
-                        <p>No schedules found in this tab.</p>
-                        <p class="text-sm mt-1">Tap + to add one.</p>
-                    </div>`;
-                return;
-            }
+    function renderWeekly() {
+      const tbody = document.getElementById("weeklyBody");
+      tbody.innerHTML = "";
+      ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].forEach(day => {
+        const tr = document.createElement("tr");
+        const dayTd = document.createElement("td");
+        dayTd.className = "day-cell";
+        dayTd.textContent = day.toUpperCase();
+        tr.appendChild(dayTd);
 
-            filtered.forEach(schedule => {
-                const card = document.createElement('div');
-                card.className = "bg-gray-900 border border-gray-800 rounded-2xl p-4 shadow-sm flex items-center justify-between mb-3 transition-transform active:scale-[0.98]";
-                
-                // Format time to 12h for better readability (optional, keeping 24h as requested via HTML time input, but display nicely)
-                const [h, m] = schedule.time.split(':');
-                const timeDate = new Date();
-                timeDate.setHours(h, m);
-                const displayTime = timeDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        WEEKLY_FIXED[day].forEach(slot => {
+          const td = document.createElement("td");
+          if (slot) {
+            if (slot.colSpan) td.colSpan = slot.colSpan;
+            td.innerHTML = `
+              <div class="w-slot" style="background:${hexToPastel(slot.color)}; border-left-color:${slot.color};">
+                ${slot.code}
+                <span>${slot.sub}</span>
+              </div>
+            `;
+          } else {
+            td.innerHTML = `<span class="w-empty">—</span>`;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
 
-                card.innerHTML = `
-                    <div class="flex flex-col flex-1" onclick="editSchedule('${schedule.id}')">
-                        <span class="text-2xl font-bold font-mono text-white tracking-tight">${displayTime}</span>
-                        <span class="text-gray-400 font-medium mt-1 truncate pr-2">${schedule.title}</span>
-                    </div>
-                    <div class="flex flex-col items-end space-y-2">
-                        <div class="flex items-center space-x-2 text-sm bg-gray-800 rounded-lg px-2 py-1">
-                            <span class="${schedule.sound ? 'text-accent' : 'text-gray-600'}">🔊</span>
-                            <span class="${schedule.vibrate ? 'text-accent' : 'text-gray-600'}">📳</span>
-                        </div>
-                        <button onclick="deleteSchedule('${schedule.id}', event)" class="text-red-400 hover:text-red-300 text-sm font-medium px-2 py-1 rounded bg-red-400/10">Delete</button>
-                    </div>
-                `;
-                scheduleList.appendChild(card);
-            });
-        }
-
-        // --- Clock & Alarm Logic ---
-        function startClock() {
-            setInterval(() => {
-                const now = new Date();
-                const currentH = now.getHours().toString().padStart(2, '0');
-                const currentM = now.getMinutes().toString().padStart(2, '0');
-                const currentTimeStr = `${currentH}:${currentM}`;
-                
-                // Update UI Clock
-                currentTimeDisplay.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                // Check alarms
-                checkAlarms(currentTimeStr, now.toDateString());
-
-            }, 1000);
-        }
-
-        function checkAlarms(timeStr, dateStr) {
-            // Prevent triggering if an alarm is currently ringing
-            if (!activeAlarmScreen.classList.contains('hidden')) return;
-
-            const triggerKey = `${dateStr}-${timeStr}`;
-
-            schedules.forEach(schedule => {
-                if (schedule.time === timeStr) {
-                    // Make sure we only trigger once per minute per schedule
-                    const scheduleKey = `${triggerKey}-${schedule.id}`;
-                    if (lastTriggeredRecord !== scheduleKey) {
-                        lastTriggeredRecord = scheduleKey;
-                        triggerAlarm(schedule);
-                    }
-                }
-            });
-        }
-
-        function triggerAlarm(schedule) {
-            alarmTimeDisplay.textContent = schedule.time;
-            alarmTitleDisplay.textContent = schedule.title;
-            
-            // Show Overlay
-            activeAlarmScreen.classList.remove('hidden');
-            activeAlarmScreen.classList.add('flex');
-            
-            // Handle Sound & Vibration loop
-            let beepStep = 0;
-            alarmInterval = setInterval(() => {
-                // Vibration Loop
-                if (schedule.vibrate && navigator.vibrate) {
-                    // Pattern: short pulse
-                    navigator.vibrate([300, 200]); 
-                }
-
-                // Audio Loop (Beep)
-                if (schedule.sound && audioContext) {
-                    if (audioContext.state === 'suspended') audioContext.resume();
-                    
-                    const osc = audioContext.createOscillator();
-                    const gain = audioContext.createGain();
-                    
-                    osc.type = 'square';
-                    // Alternate frequency to make it sound like a classic digital alarm
-                    osc.frequency.setValueAtTime(beepStep % 2 === 0 ? 880 : 1046.50, audioContext.currentTime); 
-                    
-                    osc.connect(gain);
-                    gain.connect(audioContext.destination);
-                    
-                    osc.start();
-                    gain.gain.setValueAtTime(0.1, audioContext.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.00001, audioContext.currentTime + 0.2);
-                    osc.stop(audioContext.currentTime + 0.2);
-                    
-                    beepStep++;
-                }
-            }, 500); // Repeat every 500ms
-        }
-
-        function stopAlarm() {
-            clearInterval(alarmInterval);
-            if (navigator.vibrate) navigator.vibrate(0); // Stop vibration
-            
-            activeAlarmScreen.classList.add('hidden');
-            activeAlarmScreen.classList.remove('flex');
-        }
-
-        // --- Modal & Form Logic ---
-        function openModal(schedule = null) {
-            if (schedule) {
-                modalTitle.textContent = "Edit Schedule";
-                currentEditingId = schedule.id;
-                inputTitle.value = schedule.title;
-                inputTime.value = schedule.time;
-                inputCategory.value = schedule.category;
-                inputSound.checked = schedule.sound;
-                inputVibrate.checked = schedule.vibrate;
-            } else {
-                modalTitle.textContent = "Add Schedule";
-                currentEditingId = null;
-                inputTitle.value = "";
-                // Default to current time
-                const now = new Date();
-                inputTime.value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
-                inputCategory.value = currentTab;
-                inputSound.checked = true;
-                inputVibrate.checked = true;
-            }
-
-            modalOverlay.classList.remove('hidden');
-            // Small delay to allow display:block to apply before transition
-            setTimeout(() => {
-                modalOverlay.classList.remove('opacity-0');
-                modalContent.classList.remove('translate-y-full');
-            }, 10);
-        }
-
-        function closeModal() {
-            modalOverlay.classList.add('opacity-0');
-            modalContent.classList.add('translate-y-full');
-            setTimeout(() => {
-                modalOverlay.classList.add('hidden');
-            }, 300); // match transition duration
-        }
-
-        function saveSchedule() {
-            const title = inputTitle.value.trim();
-            const time = inputTime.value;
-            const category = inputCategory.value;
-            const sound = inputSound.checked;
-            const vibrate = inputVibrate.checked;
-
-            if (!title || !time) {
-                // simple visual feedback instead of alert
-                inputTitle.classList.add('border-red-500');
-                setTimeout(() => inputTitle.classList.remove('border-red-500'), 2000);
-                return;
-            }
-
-            if (currentEditingId) {
-                // Update
-                const index = schedules.findIndex(s => s.id === currentEditingId);
-                if (index !== -1) {
-                    schedules[index] = { id: currentEditingId, title, time, category, sound, vibrate };
-                }
-            } else {
-                // Add
-                schedules.push({
-                    id: Date.now().toString(),
-                    title,
-                    time,
-                    category,
-                    sound,
-                    vibrate
-                });
-            }
-
-            saveData();
-            
-            // Switch to the category tab we just saved to
-            if (currentTab !== category) {
-                switchTab(category);
-            } else {
-                renderSchedules();
-            }
-            
-            closeModal();
-        }
-
-        function editSchedule(id) {
-            const schedule = schedules.find(s => s.id === id);
-            if (schedule) {
-                openModal(schedule);
-            }
-        }
-
-        window.deleteSchedule = function(id, event) {
-            event.stopPropagation(); // prevent opening edit modal
-            
-            schedules = schedules.filter(s => s.id !== id);
-            saveData();
-            renderSchedules();
-            
-            // Small haptic feedback for deletion
-            if (navigator.vibrate) navigator.vibrate(50);
+    function renderDayBar() {
+      const bar = document.getElementById("dayBar");
+      bar.innerHTML = "";
+      DAYS.forEach(day => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-pill" + (day === activeDay ? " active" : "");
+        btn.textContent = day.slice(0, 3);
+        btn.title = day;
+        btn.onclick = () => {
+          activeDay = day;
+          renderDayBar();
+          renderDaily();
         };
+        bar.appendChild(btn);
+      });
+    }
 
-        // Bootstrap
-        initApp();
-    </script>
+    function renderDaily() {
+      document.getElementById("dailyHeading").textContent = `${activeDay} — Full Day Routine`;
+      const container = document.getElementById("timeline");
+      container.innerHTML = "";
+      const tasks = loadDayTasks(activeDay);
+
+      tasks.forEach(task => {
+        const card = document.createElement("div");
+        card.className = "task-card";
+        card.style.background = hexToPastel(task.color);
+        card.style.borderLeftColor = task.color;
+
+        const main = document.createElement("div");
+        main.className = "task-main";
+
+        const timeEl = document.createElement("span");
+        timeEl.className = "task-time";
+        timeEl.textContent = formatRange(task.start, task.end);
+
+        const titleEl = document.createElement("span");
+        titleEl.className = "task-title";
+        titleEl.textContent = task.title;
+        if (!task.fixed) {
+          titleEl.contentEditable = "true";
+          titleEl.onblur = () => updateTaskTitle(task.id, titleEl.textContent.trim());
+        }
+
+        const tagEl = document.createElement("span");
+        tagEl.className = "task-tag";
+        tagEl.textContent = task.tag;
+
+        main.appendChild(timeEl);
+        main.appendChild(titleEl);
+        main.appendChild(tagEl);
+
+        const controls = document.createElement("div");
+        controls.className = "task-controls";
+
+        const colorPicker = document.createElement("input");
+        colorPicker.type = "color";
+        colorPicker.className = "row-color";
+        colorPicker.value = task.color;
+        colorPicker.title = "Change colour";
+        colorPicker.onchange = (e) => updateTaskColor(task.id, e.target.value);
+        controls.appendChild(colorPicker);
+
+        if (task.fixed) {
+          const lock = document.createElement("span");
+          lock.className = "lock-badge";
+          lock.textContent = "FIXED";
+          controls.appendChild(lock);
+        } else {
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
+          del.textContent = "✕";
+          del.title = "Delete task";
+          del.onclick = () => deleteTask(task.id);
+          controls.appendChild(del);
+        }
+
+        card.appendChild(main);
+        card.appendChild(controls);
+        container.appendChild(card);
+      });
+    }
+
+    function addCustomTask(e) {
+      e.preventDefault();
+      const start = document.getElementById("startTime").value;
+      const end = document.getElementById("endTime").value;
+      const title = document.getElementById("taskInput").value.trim();
+      if (!start || !title) return;
+
+      const auto = detectAutoStyle(title);
+      const chosenColor = manualColorPicked
+        ? document.getElementById("colorInput").value
+        : auto.color;
+
+      const tasks = loadDayTasks(activeDay);
+      tasks.push({
+        id: "t-" + Date.now(),
+        start: start,
+        end: end,
+        title: title,
+        color: chosenColor,
+        tag: auto.tag,
+        fixed: false
+      });
+
+      saveDayTasks(activeDay, tasks);
+      document.getElementById("taskInput").value = "";
+      manualColorPicked = false;
+      renderDaily();
+    }
+
+    function updateTaskTitle(id, newTitle) {
+      if (!newTitle) return;
+      const tasks = loadDayTasks(activeDay);
+      const item = tasks.find(t => t.id === id);
+      if (item) {
+        item.title = newTitle;
+        const auto = detectAutoStyle(newTitle);
+        item.tag = auto.tag;
+        saveDayTasks(activeDay, tasks);
+        renderDaily();
+      }
+    }
+
+    function updateTaskColor(id, newColor) {
+      const tasks = loadDayTasks(activeDay);
+      const item = tasks.find(t => t.id === id);
+      if (item) {
+        item.color = newColor;
+        saveDayTasks(activeDay, tasks);
+        renderDaily();
+      }
+    }
+
+    function deleteTask(id) {
+      const tasks = loadDayTasks(activeDay).filter(t => t.id !== id);
+      saveDayTasks(activeDay, tasks);
+      renderDaily();
+    }
+
+    function resetCurrentDay() {
+      if (confirm(`Reset ${activeDay} back to default?`)) {
+        localStorage.removeItem(STORAGE_PREFIX + activeDay);
+        renderDaily();
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById("btnWeekly").classList.toggle("active", tab === "weekly");
+      document.getElementById("btnDaily").classList.toggle("active", tab === "daily");
+      document.getElementById("panelWeekly").classList.toggle("active", tab === "weekly");
+      document.getElementById("panelDaily").classList.toggle("active", tab === "daily");
+    }
+
+    function downloadPNG() {
+      if (typeof html2canvas === "undefined") {
+        alert("Connect to the internet once to download PNG, or use Print / PDF.");
+        return;
+      }
+      const target = document.getElementById("captureArea");
+      html2canvas(target, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = `MU_Routine_${activeDay}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+
+    renderWeekly();
+    renderDayBar();
+    renderDaily();
+  </script>
 </body>
 </html>
