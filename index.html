@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Murshidabad University — Weekly & Daily Routine</title>
+  <title>Murshidabad University — Routine & Syllabus Planner</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
@@ -22,7 +22,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 12px;
+      padding: 10px;
       line-height: 1.4;
     }
 
@@ -39,37 +39,37 @@
     .header {
       background: linear-gradient(135deg, #0f172a, #1e3a8a);
       color: #ffffff;
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     .header h1 {
-      font-size: 1.2rem;
+      font-size: 1.1rem;
       font-weight: 700;
       letter-spacing: 0.2px;
     }
 
     .header p {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       color: #cbd5e1;
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn {
       border: none;
-      border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 0.82rem;
+      border-radius: 7px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.15s;
@@ -78,28 +78,32 @@
     .btn:active { opacity: 0.8; }
     .btn-green { background: #16a34a; color: #fff; }
     .btn-blue { background: #2563eb; color: #fff; }
+    .btn-dark { background: #334155; color: #fff; }
     .btn-light { background: #e2e8f0; color: #0f172a; }
     .btn-red { background: #fee2e2; color: #b91c1c; }
 
+    /* Tabs */
     .tabs {
       display: flex;
       background: #f8fafc;
       border-bottom: 1px solid var(--border);
-      padding: 0 12px;
-      gap: 6px;
+      padding: 0 8px;
+      gap: 4px;
+      overflow-x: auto;
     }
 
     .tab-btn {
       flex: 1;
-      max-width: 280px;
+      min-width: 105px;
       background: transparent;
       border: none;
       border-bottom: 3px solid transparent;
-      padding: 12px 10px;
-      font-size: 0.9rem;
+      padding: 11px 8px;
+      font-size: 0.85rem;
       font-weight: 700;
       color: var(--muted);
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
@@ -110,12 +114,96 @@
 
     .panel {
       display: none;
-      padding: 16px;
+      padding: 14px;
     }
 
     .panel.active { display: block; }
 
-    /* Weekly Table */
+    /* Nearest Deadline Banner */
+    .deadline-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 5px solid #d97706;
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .deadline-banner.show { display: flex; }
+    .deadline-banner.urgent {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      border-left-color: #dc2626;
+    }
+
+    .deadline-text {
+      font-weight: 600;
+      color: #0f172a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Mode Selector */
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    /* Weekly Table & Editor */
+    .weekly-editor {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .weekly-editor.active { display: flex; }
+
+    .weekly-editor input,
+    .weekly-editor select {
+      padding: 7px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      background: #fff;
+    }
+
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -126,12 +214,12 @@
       width: 100%;
       min-width: 760px;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
     }
 
     th, td {
       border: 1px solid #cbd5e1;
-      padding: 9px 7px;
+      padding: 8px 6px;
       text-align: center;
       vertical-align: middle;
     }
@@ -146,45 +234,70 @@
       background: #e2e8f0;
       font-weight: 700;
       color: var(--navy);
-      width: 105px;
+      width: 98px;
+    }
+
+    td.w-cell {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    td.w-cell:hover {
+      background: #f1f5f9;
+    }
+
+    td.w-cell.selected {
+      outline: 2.5px solid var(--primary);
+      outline-offset: -2px;
     }
 
     .w-slot {
-      padding: 7px 8px;
+      padding: 6px 8px;
       border-radius: 7px;
       border-left: 4px solid;
       text-align: left;
       font-weight: 700;
-      font-size: 0.79rem;
+      font-size: 0.78rem;
     }
 
     .w-slot span {
       display: block;
       font-weight: 500;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       margin-top: 2px;
       opacity: 0.9;
     }
 
-    .w-empty { color: #94a3b8; }
+    .w-empty { color: #94a3b8; font-size: 0.76rem; }
 
     /* Daily Controls */
+    .day-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
     .day-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 14px;
+      gap: 5px;
     }
 
     .day-pill {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #f8fafc;
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .day-pill.active {
@@ -193,35 +306,74 @@
       border-color: var(--primary);
     }
 
+    .today-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    .day-pill.active .today-dot { background: #86efac; }
+
+    /* Progress Bar */
+    .progress-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #16a34a;
+      transition: width 0.25s ease;
+    }
+
+    /* Forms */
     .add-form {
       display: grid;
-      grid-template-columns: 115px 115px 1fr auto auto;
+      grid-template-columns: 110px 110px 1fr auto auto;
       gap: 8px;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 16px;
+      padding: 10px;
+      margin-bottom: 14px;
       align-items: center;
     }
 
     .add-form input[type="time"],
-    .add-form input[type="text"] {
-      padding: 8px 10px;
+    .add-form input[type="text"],
+    .planner-form input[type="date"],
+    .planner-form input[type="text"],
+    .planner-form select {
+      padding: 8px 9px;
       border: 1px solid #cbd5e1;
       border-radius: 7px;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       width: 100%;
       background: #fff;
-    }
-
-    .color-wrap {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--muted);
+      color: var(--text);
     }
 
     .color-wrap input[type="color"] {
@@ -234,39 +386,38 @@
       background: #fff;
     }
 
-    .daily-head {
+    .section-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
-    .daily-head h2 {
-      font-size: 1rem;
+    .section-head h2 {
+      font-size: 0.96rem;
       color: var(--navy);
     }
 
     .hint {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     /* Timeline List */
     .timeline {
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .task-card {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 13px;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
       border-radius: 10px;
       border-left: 6px solid;
       border-top: 1px solid rgba(15, 23, 42, 0.08);
@@ -274,43 +425,70 @@
       border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     }
 
+    .task-card.checked {
+      opacity: 0.6;
+    }
+
+    .task-card.checked .task-title {
+      text-decoration: line-through;
+    }
+
+    .task-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .task-main {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex: 1;
       min-width: 0;
     }
 
+    .task-chk {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #16a34a;
+      flex-shrink: 0;
+    }
+
     .task-time {
       font-weight: 700;
-      font-size: 0.82rem;
-      min-width: 135px;
+      font-size: 0.8rem;
       white-space: nowrap;
       color: #0f172a;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 2px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px dashed rgba(15, 23, 42, 0.2);
     }
 
     .task-title {
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       word-break: break-word;
       outline: none;
     }
 
     .task-title:focus {
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.9);
       padding: 2px 5px;
       border-radius: 4px;
     }
 
     .task-tag {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       text-transform: uppercase;
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.75);
       color: #1e293b;
     }
 
@@ -322,8 +500,8 @@
     }
 
     .row-color {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border: 1px solid rgba(0, 0, 0, 0.2);
       border-radius: 50%;
       padding: 0;
@@ -333,40 +511,160 @@
     }
 
     .del-btn {
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       border: 1px solid rgba(0, 0, 0, 0.15);
       color: #b91c1c;
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.75rem;
+      padding: 3px 7px;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .lock-badge {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: #334155;
-      background: rgba(255, 255, 255, 0.65);
-      padding: 3px 7px;
-      border-radius: 6px;
+    .time-edit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.15);
     }
 
-    @media (max-width: 720px) {
-      .add-form {
-        grid-template-columns: 1fr 1fr;
-      }
-      .add-form input[type="text"] {
-        grid-column: span 2;
-      }
-      .task-time {
-        min-width: 100%;
-      }
+    .time-edit-bar input[type="time"] {
+      padding: 5px 7px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      background: #fff;
+    }
+
+    /* Date Planner */
+    .planner-form {
+      display: grid;
+      grid-template-columns: 140px 140px 130px 1fr auto;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .planner-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.8rem;
+    }
+
+    .filter-group { display: flex; gap: 6px; }
+
+    .filter-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .filter-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .plan-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-left: 6px solid #2563eb;
+      background: #ffffff;
+    }
+
+    .plan-card.done {
+      opacity: 0.6;
+      background: #f8fafc;
+    }
+
+    .plan-card.done .plan-title { text-decoration: line-through; }
+
+    .plan-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .plan-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .plan-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .plan-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+    }
+
+    .pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.69rem;
+    }
+
+    .pill-date { background: #e2e8f0; color: #0f172a; }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-soon { background: #fef3c7; color: #92400e; }
+    .pill-over { background: #fee2e2; color: #991b1b; }
+    .pill-cat { background: #dbeafe; color: #1e40af; }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .add-form { grid-template-columns: 1fr 1fr; }
+      .add-form input[type="text"] { grid-column: span 2; }
+      .planner-form { grid-template-columns: 1fr 1fr; }
+      .planner-form input[type="text"],
+      .planner-form button { grid-column: span 2; }
     }
 
     @media print {
       body { background: #fff; padding: 0; }
-      .actions, .tabs, .day-bar, .add-form, .hint, .task-controls, .btn-red { display: none !important; }
+      .actions, .tabs, .mode-bar, .day-row, .add-form, .planner-form, .weekly-editor, .hint, .task-controls, .btn-red, .filter-group, .progress-box { display: none !important; }
       .app { box-shadow: none; border: none; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
@@ -376,33 +674,63 @@
   <div class="app" id="captureArea">
     <div class="header">
       <div>
-        <h1>MURSHIDABAD UNIVERSITY — ROUTINE PLANNER</h1>
+        <h1>MURSHIDABAD UNIVERSITY — ROUTINE &amp; PLANNER</h1>
         <p>B.Sc. Sem III (2026–2027) | Major: Chemistry, Minor: Mathematics</p>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-green" onclick="downloadPNG()">Download PNG</button>
-        <button type="button" class="btn btn-light" onclick="window.print()">Print / PDF</button>
+        <button type="button" class="btn btn-dark" onclick="exportBackup()">Backup</button>
+        <button type="button" class="btn btn-dark" onclick="document.getElementById('importFile').click()">Restore</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+        <button type="button" class="btn btn-green" onclick="downloadPNG()">PNG</button>
+        <button type="button" class="btn btn-light" onclick="window.print()">PDF</button>
       </div>
     </div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="btnWeekly" onclick="switchTab('weekly')">Weekly (Fixed Uni)</button>
-      <button type="button" class="tab-btn" id="btnDaily" onclick="switchTab('daily')">Daily (Wake Up to Sleep)</button>
+      <button type="button" class="tab-btn" id="btnWeekly" onclick="switchTab('weekly')">Weekly (Fixed)</button>
+      <button type="button" class="tab-btn" id="btnDaily" onclick="switchTab('daily')">Daily Routine</button>
+      <button type="button" class="tab-btn" id="btnPlanner" onclick="switchTab('planner')">Date Planner</button>
     </div>
 
     <!-- WEEKLY FIXED UNIVERSITY TAB -->
-    <div class="panel active" id="panelWeekly">
+    <div class="panel" id="panelWeekly">
+      <div class="section-head">
+        <h2>Fixed University Routine (Tap any cell to edit)</h2>
+        <button type="button" class="btn btn-red" onclick="resetWeeklyDefault()">Reset Uni Default</button>
+      </div>
+      <div class="hint">Changes made here follow university notices and automatically update your Daily Regular routine.</div>
+
+      <div class="weekly-editor" id="weeklyEditor">
+        <strong id="wEditLabel" style="font-size:0.8rem; color:var(--navy);"></strong>
+        <input type="text" id="wCode" placeholder="Code / Room (e.g. III-M-SA)" style="flex:1; min-width:140px;" />
+        <input type="text" id="wSub" placeholder="Subject (e.g. Chem Major)" style="flex:1; min-width:120px;" />
+        <select id="wColor">
+          <option value="#2563eb">Chem Major (Blue)</option>
+          <option value="#16a34a">Math Minor (Green)</option>
+          <option value="#7c3aed">Practical (Purple)</option>
+          <option value="#64748b">Recess (Grey)</option>
+          <option value="#d97706">Other (Amber)</option>
+        </select>
+        <select id="wSpan">
+          <option value="1">1 Slot (1 hr)</option>
+          <option value="2">2 Slots (2 hrs)</option>
+        </select>
+        <button type="button" class="btn btn-blue" onclick="saveWeeklyCell()">Save</button>
+        <button type="button" class="btn btn-red" onclick="clearWeeklyCell()">Clear</button>
+        <button type="button" class="btn btn-light" onclick="closeWeeklyEditor()">Close</button>
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Day</th>
-              <th>10:30 – 11:30 AM</th>
-              <th>11:30 AM – 12:30 PM</th>
-              <th>12:30 – 1:30 PM</th>
-              <th>1:30 – 2:00 PM</th>
-              <th>2:00 – 3:00 PM</th>
-              <th>3:00 – 4:00 PM</th>
+              <th>10:30–11:30</th>
+              <th>11:30–12:30</th>
+              <th>12:30–1:30</th>
+              <th>1:30–2:00</th>
+              <th>2:00–3:00</th>
+              <th>3:00–4:00</th>
             </tr>
           </thead>
           <tbody id="weeklyBody"></tbody>
@@ -412,95 +740,193 @@
 
     <!-- DAILY FULL-DAY TAB -->
     <div class="panel" id="panelDaily">
-      <div class="day-bar" id="dayBar"></div>
+      <div class="deadline-banner" id="deadlineBanner" onclick="switchTab('planner')" title="Tap to open Date Planner">
+        <div class="deadline-text" id="deadlineText"></div>
+        <span class="pill" id="deadlinePill"></span>
+      </div>
+
+      <div class="mode-bar">
+        <button type="button" class="mode-btn" id="modeRegular" onclick="switchMode('regular')">Regular (Uni)</button>
+        <button type="button" class="mode-btn" id="modeHoliday" onclick="switchMode('holiday')">Holiday / Self-Study</button>
+        <button type="button" class="mode-btn" id="modeExam" onclick="switchMode('exam')">Exam Time</button>
+      </div>
+
+      <div class="day-row">
+        <div class="day-bar" id="dayBar"></div>
+        <button type="button" class="btn btn-light" onclick="jumpTomorrow()">Tomorrow →</button>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-top">
+          <span id="progressText">0 / 0 completed (0%)</span>
+          <button type="button" class="btn btn-light" style="padding:3px 8px; font-size:0.72rem;" onclick="clearTicks()">Clear Ticks</button>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
 
       <form class="add-form" onsubmit="addCustomTask(event)">
         <input type="time" id="startTime" value="07:30" required title="Start Time" />
         <input type="time" id="endTime" value="09:00" title="End Time (Optional)" />
-        <input type="text" id="taskInput" placeholder="e.g. Major Tuition - AR Sir, Math Tuition, Self Study, Dinner..." required oninput="previewAutoColor()" />
-        <div class="color-wrap" title="Auto-selected colour (tap to override)">
+        <input type="text" id="taskInput" placeholder="e.g. Major Tuition - AR Sir, Self Study, Revision..." required oninput="previewAutoColor()" />
+        <div class="color-wrap" title="Auto colour (tap to override)">
           <input type="color" id="colorInput" value="#22c55e" onchange="manualColorPicked = true" />
         </div>
         <button type="submit" class="btn btn-blue">+ Add</button>
       </form>
 
-      <div class="daily-head">
-        <h2 id="dailyHeading">Monday — Full Day Routine</h2>
+      <div class="section-head">
+        <h2 id="dailyHeading">Full Day Routine</h2>
         <button type="button" class="btn btn-red" onclick="resetCurrentDay()">Reset Day</button>
       </div>
-      <div class="hint">Tip: Tap any task text to edit inline. Tap the colour circle on any row to change its colour anytime. Different tuition/teacher names automatically get different colours.</div>
+      <div class="hint">Tap any time badge to edit time. Tap any task text to edit inline. Green dot = Today.</div>
 
       <div class="timeline" id="timeline"></div>
+    </div>
+
+    <!-- DATE PLANNER TAB -->
+    <div class="panel" id="panelPlanner">
+      <form class="planner-form" onsubmit="addPlanItem(event)">
+        <input type="date" id="planDate" required title="Target Date" />
+        <select id="planType" title="Plan Category">
+          <option value="Syllabus">Syllabus Target</option>
+          <option value="Exam / Test">Exam / Test</option>
+          <option value="Practical">Practical / Lab</option>
+          <option value="Assignment">Assignment / Notes</option>
+          <option value="Revision">Revision</option>
+          <option value="Personal">Other Goal</option>
+        </select>
+        <select id="planSubject" title="Subject">
+          <option value="Chem Major">Chem Major</option>
+          <option value="Math Minor">Math Minor</option>
+          <option value="SEC / Other">SEC / Other</option>
+          <option value="General">General</option>
+        </select>
+        <input type="text" id="planTitle" placeholder="e.g. Complete s-block &amp; p-block PYQs, Tuition Exam..." required />
+        <button type="submit" class="btn btn-blue">+ Add Plan</button>
+      </form>
+
+      <div class="planner-stats">
+        <div id="planSummary"><strong>0</strong> Pending • <strong>0</strong> Completed</div>
+        <div class="filter-group">
+          <button type="button" class="filter-btn active" id="fltAll" onclick="setPlanFilter('all')">All</button>
+          <button type="button" class="filter-btn" id="fltPending" onclick="setPlanFilter('pending')">Pending</button>
+          <button type="button" class="filter-btn" id="fltDone" onclick="setPlanFilter('done')">Completed</button>
+        </div>
+      </div>
+
+      <div class="timeline" id="planList"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_PREFIX = "mu_routine_v3_";
-    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-    let activeDay = "Monday";
-    let manualColorPicked = false;
+    const KEY_WEEKLY = "mu_v4_weekly";
+    const KEY_DAILY = "mu_v4_daily";
+    const KEY_PLANS = "mu_v4_plans";
+    const KEY_META = "mu_v4_meta";
 
-    // Distinct palette for different tuition teachers
-    const TUITION_PALETTE = [
-      "#0d9488", // Teal
-      "#db2777", // Pink
-      "#ea580c", // Orange
-      "#7c3aed", // Violet
-      "#0284c7", // Sky Blue
-      "#ca8a04", // Amber
-      "#dc2626", // Red
-      "#16a34a", // Green
-      "#4f46e5", // Indigo
-      "#be185d"  // Rose
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const UNI_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+    const JS_DAY_MAP = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const SLOT_TIMES = [
+      { start: "10:30", end: "11:30" },
+      { start: "11:30", end: "12:30" },
+      { start: "12:30", end: "13:30" },
+      { start: "13:30", end: "14:00" },
+      { start: "14:00", end: "15:00" },
+      { start: "15:00", end: "16:00" }
     ];
 
-    // Fixed University Routine (Monday to Friday)
-    // colSpan: 2 merges two 1-hour slots for practicals
-    const WEEKLY_FIXED = {
-      Monday: [
-        null,
-        null,
-        { code: "III-M-SA (Room 14)", sub: "Chem Major", color: "#2563eb", start: "12:30", end: "13:30" },
-        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
-        { code: "(3rd)Mi-C12: GD", sub: "Math Minor", color: "#16a34a", start: "14:00", end: "15:00" },
-        null
-      ],
-      Tuesday: [
-        { code: "III-M-BR (Room 21)", sub: "Chem Major", color: "#2563eb", start: "10:30", end: "11:30" },
-        { code: "(3rd)Mi-C12: RB", sub: "Math Minor", color: "#16a34a", start: "11:30", end: "12:30" },
-        { code: "III-M-TKP (Room 14)", sub: "Chem Major", color: "#2563eb", start: "12:30", end: "13:30" },
-        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
-        { code: "III-M(P)-SKG", sub: "Chem Practical", color: "#7c3aed", start: "14:00", end: "16:00", colSpan: 2 }
-      ],
-      Wednesday: [
-        null,
-        { code: "III-M-SB (Room 19)", sub: "Chem Major", color: "#2563eb", start: "11:30", end: "12:30" },
-        null,
-        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
-        null,
-        { code: "(3rd)Mi-C12: NA", sub: "Math Minor", color: "#16a34a", start: "15:00", end: "16:00" }
-      ],
-      Thursday: [
-        { code: "III-M-SN (Room 14)", sub: "Chem Major", color: "#2563eb", start: "10:30", end: "11:30" },
-        { code: "III-M(P)-SB", sub: "Chem Practical", color: "#7c3aed", start: "11:30", end: "13:30", colSpan: 2 },
-        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
-        { code: "(3rd)Mi-C12: SM", sub: "Math Minor", color: "#16a34a", start: "14:00", end: "15:00" },
-        null
-      ],
-      Friday: [
-        null,
-        { code: "III-M-SI (Room 19)", sub: "Chem Major", color: "#2563eb", start: "11:30", end: "12:30" },
-        { code: "III-M-JLP (Room 14)", sub: "Chem Major", color: "#2563eb", start: "12:30", end: "13:30" },
-        { code: "RECESS", sub: "Break", color: "#64748b", start: "13:30", end: "14:00" },
-        null,
-        null
-      ],
-      Saturday: [],
-      Sunday: []
+    const TODAY_NAME = JS_DAY_MAP[new Date().getDay()];
+    const meta = loadJSON(KEY_META, { tab: "daily", mode: "regular" });
+
+    let activeTab = meta.tab || "daily";
+    let activeMode = meta.mode || "regular";
+    let activeDay = TODAY_NAME;
+    let planFilter = "all";
+    let manualColorPicked = false;
+    let editingWeekly = null; // { day, idx }
+    let editingTimeId = null;
+
+    const TUITION_PALETTE = [
+      "#0d9488", "#db2777", "#ea580c", "#7c3aed", "#0284c7",
+      "#ca8a04", "#dc2626", "#16a34a", "#4f46e5", "#be185d"
+    ];
+
+    const PLAN_COLORS = {
+      "Syllabus": "#2563eb",
+      "Exam / Test": "#dc2626",
+      "Practical": "#7c3aed",
+      "Assignment": "#d97706",
+      "Revision": "#16a34a",
+      "Personal": "#475569"
     };
 
+    function getDefaultWeekly() {
+      return {
+        Monday: [
+          null,
+          null,
+          { code: "III-M-SA (Room 14)", sub: "Chem Major", color: "#2563eb", colSpan: 1 },
+          { code: "RECESS", sub: "Break", color: "#64748b", colSpan: 1 },
+          { code: "(3rd)Mi-C12: GD", sub: "Math Minor", color: "#16a34a", colSpan: 1 },
+          null
+        ],
+        Tuesday: [
+          { code: "III-M-BR (Room 21)", sub: "Chem Major", color: "#2563eb", colSpan: 1 },
+          { code: "(3rd)Mi-C12: RB", sub: "Math Minor", color: "#16a34a", colSpan: 1 },
+          { code: "III-M-TKP (Room 14)", sub: "Chem Major", color: "#2563eb", colSpan: 1 },
+          { code: "RECESS", sub: "Break", color: "#64748b", colSpan: 1 },
+          { code: "III-M(P)-SKG", sub: "Chem Practical", color: "#7c3aed", colSpan: 2 },
+          { merged: true }
+        ],
+        Wednesday: [
+          null,
+          { code: "III-M-SB (Room 19)", sub: "Chem Major", color: "#2563eb", colSpan: 1 },
+          null,
+          { code: "RECESS", sub: "Break", color: "#64748b", colSpan: 1 },
+          null,
+          { code: "(3rd)Mi-C12: NA", sub: "Math Minor", color: "#16a34a", colSpan: 1 }
+        ],
+        Thursday: [
+          { code: "III-M-SN (Room 14)", sub: "Chem Major", color: "#2563eb", colSpan: 1 },
+          { code: "III-M(P)-SB", sub: "Chem Practical", color: "#7c3aed", colSpan: 2 },
+          { merged: true },
+          { code: "RECESS", sub: "Break", color: "#64748b", colSpan: 1 },
+          { code: "(3rd)Mi-C12: SM", sub: "Math Minor", color: "#16a34a", colSpan: 1 },
+          null
+        ],
+        Friday: [
+          null,
+          { code: "III-M-SI (Room 19)", sub: "Chem Major", color: "#2563eb", colSpan: 1 },
+          { code: "III-M-JLP (Room 14)", sub: "Chem Major", color: "#2563eb", colSpan: 1 },
+          { code: "RECESS", sub: "Break", color: "#64748b", colSpan: 1 },
+          null,
+          null
+        ]
+      };
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    let weeklyData = loadJSON(KEY_WEEKLY, getDefaultWeekly());
+    let dailyStore = loadJSON(KEY_DAILY, {});
+    let plansData = loadJSON(KEY_PLANS, []);
+
     function hexToPastel(hex) {
-      const clean = hex.replace("#", "");
+      const clean = (hex || "#2563eb").replace("#", "");
       const r = parseInt(clean.substring(0, 2), 16);
       const g = parseInt(clean.substring(2, 4), 16);
       const b = parseInt(clean.substring(4, 6), 16);
@@ -517,27 +943,16 @@
 
     function detectAutoStyle(title) {
       const t = title.toLowerCase().trim();
-
-      if (t.includes("wake") || t.includes("morning")) {
-        return { color: "#f97316", tag: "Wake Up" };
-      }
-      if (t.includes("sleep") || t.includes("bed")) {
-        return { color: "#334155", tag: "Sleep" };
-      }
+      if (t.includes("wake") || t.includes("morning")) return { color: "#f97316", tag: "Wake Up" };
+      if (t.includes("sleep") || t.includes("bed")) return { color: "#334155", tag: "Sleep" };
       if (t.includes("tuition") || t.includes("sir") || t.includes("mam") || t.includes("madam") || t.includes("teacher") || t.includes("batch")) {
-        const idx = hashString(t) % TUITION_PALETTE.length;
-        return { color: TUITION_PALETTE[idx], tag: "Tuition" };
+        return { color: TUITION_PALETTE[hashString(t) % TUITION_PALETTE.length], tag: "Tuition" };
       }
-      if (t.includes("practical") || t.includes("lab")) {
-        return { color: "#7c3aed", tag: "Practical" };
-      }
-      if (t.includes("chem") || t.includes("major")) {
-        return { color: "#2563eb", tag: "Chem Major" };
-      }
-      if (t.includes("math") || t.includes("minor")) {
-        return { color: "#16a34a", tag: "Math Minor" };
-      }
-      if (t.includes("study") || t.includes("revision") || t.includes("notes") || t.includes("read")) {
+      if (t.includes("exam") || t.includes("test") || t.includes("mock")) return { color: "#dc2626", tag: "Exam" };
+      if (t.includes("practical") || t.includes("lab")) return { color: "#7c3aed", tag: "Practical" };
+      if (t.includes("chem") || t.includes("major")) return { color: "#2563eb", tag: "Chem Major" };
+      if (t.includes("math") || t.includes("minor")) return { color: "#16a34a", tag: "Math Minor" };
+      if (t.includes("study") || t.includes("revision") || t.includes("notes") || t.includes("read") || t.includes("pyq")) {
         return { color: "#d97706", tag: "Self Study" };
       }
       if (t.includes("lunch") || t.includes("dinner") || t.includes("breakfast") || t.includes("bath") || t.includes("recess") || t.includes("rest") || t.includes("nap")) {
@@ -573,57 +988,31 @@
       return h * 60 + m;
     }
 
-    function getDefaultDayTasks(day) {
-      const tasks = [
-        { id: "wake-" + day, start: "07:00", end: "07:30", title: "Wake Up & Morning Routine", color: "#f97316", tag: "Wake Up", fixed: false },
-        { id: "sleep-" + day, start: "23:00", end: "", title: "Sleep", color: "#334155", tag: "Sleep", fixed: false }
-      ];
-
-      const uniList = WEEKLY_FIXED[day] || [];
-      uniList.forEach((slot, i) => {
-        if (slot) {
-          tasks.push({
-            id: "uni-" + day + "-" + i,
-            start: slot.start,
-            end: slot.end,
-            title: `${slot.code} — ${slot.sub}`,
-            color: slot.color,
-            tag: "University Fixed",
-            fixed: true
-          });
-        }
-      });
-
-      return tasks.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
-    }
-
-    function loadDayTasks(day) {
-      const raw = localStorage.getItem(STORAGE_PREFIX + day);
-      if (raw) {
-        try { return JSON.parse(raw); } catch (e) {}
-      }
-      return getDefaultDayTasks(day);
-    }
-
-    function saveDayTasks(day, tasks) {
-      tasks.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
-      localStorage.setItem(STORAGE_PREFIX + day, JSON.stringify(tasks));
-    }
-
+    /* ---------- WEEKLY (EDITABLE) ---------- */
     function renderWeekly() {
       const tbody = document.getElementById("weeklyBody");
       tbody.innerHTML = "";
-      ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].forEach(day => {
+
+      UNI_DAYS.forEach(day => {
         const tr = document.createElement("tr");
         const dayTd = document.createElement("td");
         dayTd.className = "day-cell";
         dayTd.textContent = day.toUpperCase();
         tr.appendChild(dayTd);
 
-        WEEKLY_FIXED[day].forEach(slot => {
+        const slots = weeklyData[day] || [null, null, null, null, null, null];
+        for (let i = 0; i < 6; i++) {
+          const slot = slots[i];
+          if (slot && slot.merged) continue;
+
           const td = document.createElement("td");
+          td.className = "w-cell";
+          if (editingWeekly && editingWeekly.day === day && editingWeekly.idx === i) {
+            td.classList.add("selected");
+          }
+
           if (slot) {
-            if (slot.colSpan) td.colSpan = slot.colSpan;
+            if (slot.colSpan === 2) td.colSpan = 2;
             td.innerHTML = `
               <div class="w-slot" style="background:${hexToPastel(slot.color)}; border-left-color:${slot.color};">
                 ${slot.code}
@@ -631,12 +1020,188 @@
               </div>
             `;
           } else {
-            td.innerHTML = `<span class="w-empty">—</span>`;
+            td.innerHTML = `<span class="w-empty">+ Add</span>`;
           }
+
+          td.onclick = () => openWeeklyEditor(day, i);
           tr.appendChild(td);
-        });
+        }
         tbody.appendChild(tr);
       });
+    }
+
+    function openWeeklyEditor(day, idx) {
+      editingWeekly = { day, idx };
+      const slot = weeklyData[day][idx];
+      const timeLabel = formatRange(SLOT_TIMES[idx].start, SLOT_TIMES[idx].end);
+      document.getElementById("wEditLabel").textContent = `${day} (${timeLabel}):`;
+      document.getElementById("wCode").value = slot ? slot.code : "";
+      document.getElementById("wSub").value = slot ? slot.sub : "";
+      document.getElementById("wColor").value = slot ? slot.color : "#2563eb";
+      document.getElementById("wSpan").value = slot && slot.colSpan === 2 ? "2" : "1";
+      document.getElementById("weeklyEditor").classList.add("active");
+      renderWeekly();
+    }
+
+    function saveWeeklyCell() {
+      if (!editingWeekly) return;
+      const { day, idx } = editingWeekly;
+      const code = document.getElementById("wCode").value.trim();
+      const sub = document.getElementById("wSub").value.trim();
+      const color = document.getElementById("wColor").value;
+      const span = parseInt(document.getElementById("wSpan").value, 10);
+
+      if (!code) {
+        clearWeeklyCell();
+        return;
+      }
+
+      const row = weeklyData[day];
+      // If previously 2-slot, unmerge next cell first
+      if (row[idx] && row[idx].colSpan === 2 && idx + 1 < 6) {
+        row[idx + 1] = null;
+      }
+
+      if (span === 2 && idx < 5 && idx !== 3) {
+        row[idx] = { code, sub, color, colSpan: 2 };
+        row[idx + 1] = { merged: true };
+      } else {
+        row[idx] = { code, sub, color, colSpan: 1 };
+      }
+
+      saveJSON(KEY_WEEKLY, weeklyData);
+      syncWeeklyToDailyRegular(day);
+      closeWeeklyEditor();
+      renderDaily();
+    }
+
+    function clearWeeklyCell() {
+      if (!editingWeekly) return;
+      const { day, idx } = editingWeekly;
+      const row = weeklyData[day];
+      if (row[idx] && row[idx].colSpan === 2 && idx + 1 < 6) {
+        row[idx + 1] = null;
+      }
+      row[idx] = null;
+      saveJSON(KEY_WEEKLY, weeklyData);
+      syncWeeklyToDailyRegular(day);
+      closeWeeklyEditor();
+      renderDaily();
+    }
+
+    function closeWeeklyEditor() {
+      editingWeekly = null;
+      document.getElementById("weeklyEditor").classList.remove("active");
+      renderWeekly();
+    }
+
+    function resetWeeklyDefault() {
+      if (confirm("Reset Weekly University Routine to default?")) {
+        weeklyData = getDefaultWeekly();
+        saveJSON(KEY_WEEKLY, weeklyData);
+        UNI_DAYS.forEach(syncWeeklyToDailyRegular);
+        closeWeeklyEditor();
+        renderDaily();
+      }
+    }
+
+    function getUniTasksForDay(day) {
+      const slots = weeklyData[day] || [];
+      const list = [];
+      for (let i = 0; i < slots.length; i++) {
+        const s = slots[i];
+        if (!s || s.merged) continue;
+        const start = SLOT_TIMES[i].start;
+        const end = s.colSpan === 2 && SLOT_TIMES[i + 1] ? SLOT_TIMES[i + 1].end : SLOT_TIMES[i].end;
+        list.push({
+          id: `uni-${day}-${i}`,
+          start,
+          end,
+          title: s.sub ? `${s.code} — ${s.sub}` : s.code,
+          color: s.color,
+          tag: "Uni Fixed",
+          fixed: true,
+          checked: false
+        });
+      }
+      return list;
+    }
+
+    function syncWeeklyToDailyRegular(day) {
+      const key = `regular_${day}`;
+      if (!dailyStore[key]) return;
+      const customOnly = dailyStore[key].filter(t => !t.fixed);
+      const freshUni = getUniTasksForDay(day);
+      dailyStore[key] = [...customOnly, ...freshUni].sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
+      saveJSON(KEY_DAILY, dailyStore);
+    }
+
+    /* ---------- DAILY (3 MODES) ---------- */
+    function getDefaultDayTasks(mode, day) {
+      if (mode === "holiday") {
+        return [
+          { id: `h-wake-${day}`, start: "07:00", end: "07:30", title: "Wake Up & Morning Routine", color: "#f97316", tag: "Wake Up", fixed: false, checked: false },
+          { id: `h-s1-${day}`, start: "08:00", end: "10:30", title: "Deep Self-Study (Chem Major)", color: "#2563eb", tag: "Self Study", fixed: false, checked: false },
+          { id: `h-s2-${day}`, start: "11:00", end: "13:00", title: "Math Minor Practice / Notes", color: "#16a34a", tag: "Self Study", fixed: false, checked: false },
+          { id: `h-nap-${day}`, start: "14:00", end: "15:30", title: "Lunch & Midday Rest", color: "#64748b", tag: "Break / Meal", fixed: false, checked: false },
+          { id: `h-s3-${day}`, start: "18:30", end: "21:00", title: "Evening Revision & PYQs", color: "#d97706", tag: "Self Study", fixed: false, checked: false },
+          { id: `h-sleep-${day}`, start: "23:00", end: "", title: "Sleep", color: "#334155", tag: "Sleep", fixed: false, checked: false }
+        ];
+      }
+      if (mode === "exam") {
+        return [
+          { id: `e-wake-${day}`, start: "06:00", end: "06:30", title: "Wake Up & Quick Freshen Up", color: "#f97316", tag: "Wake Up", fixed: false, checked: false },
+          { id: `e-r1-${day}`, start: "06:30", end: "09:00", title: "High-Priority Chapter Revision", color: "#dc2626", tag: "Exam", fixed: false, checked: false },
+          { id: `e-r2-${day}`, start: "10:00", end: "12:30", title: "PYQ & Mock Paper Writing", color: "#7c3aed", tag: "Exam", fixed: false, checked: false },
+          { id: `e-r3-${day}`, start: "16:00", end: "18:30", title: "Weak Topics & Formulas Review", color: "#d97706", tag: "Self Study", fixed: false, checked: false },
+          { id: `e-r4-${day}`, start: "19:30", end: "21:30", title: "Final Memory Recall", color: "#2563eb", tag: "Exam", fixed: false, checked: false },
+          { id: `e-sleep-${day}`, start: "22:30", end: "", title: "Sleep (Rest for Exam)", color: "#334155", tag: "Sleep", fixed: false, checked: false }
+        ];
+      }
+
+      // Regular mode
+      const tasks = [
+        { id: `wake-${day}`, start: "07:00", end: "07:30", title: "Wake Up & Morning Routine", color: "#f97316", tag: "Wake Up", fixed: false, checked: false },
+        { id: `sleep-${day}`, start: "23:00", end: "", title: "Sleep", color: "#334155", tag: "Sleep", fixed: false, checked: false },
+        ...getUniTasksForDay(day)
+      ];
+      return tasks.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
+    }
+
+    function getCurrentTasks() {
+      const key = `${activeMode}_${activeDay}`;
+      if (!dailyStore[key]) {
+        dailyStore[key] = getDefaultDayTasks(activeMode, activeDay);
+        saveJSON(KEY_DAILY, dailyStore);
+      }
+      return dailyStore[key];
+    }
+
+    function saveCurrentTasks(tasks) {
+      const key = `${activeMode}_${activeDay}`;
+      tasks.sort((a, b) => timeToMins(a.start) - timeToMins(b.start));
+      dailyStore[key] = tasks;
+      saveJSON(KEY_DAILY, dailyStore);
+    }
+
+    function switchMode(mode) {
+      activeMode = mode;
+      meta.mode = mode;
+      saveJSON(KEY_META, meta);
+      editingTimeId = null;
+
+      document.getElementById("modeRegular").classList.toggle("active", mode === "regular");
+      document.getElementById("modeHoliday").classList.toggle("active", mode === "holiday");
+      document.getElementById("modeExam").classList.toggle("active", mode === "exam");
+      renderDaily();
+    }
+
+    function jumpTomorrow() {
+      const tomorrowIdx = (DAYS.indexOf(TODAY_NAME) + 1) % 7;
+      activeDay = DAYS[tomorrowIdx];
+      editingTimeId = null;
+      renderDayBar();
+      renderDaily();
     }
 
     function renderDayBar() {
@@ -646,10 +1211,21 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "day-pill" + (day === activeDay ? " active" : "");
-        btn.textContent = day.slice(0, 3);
-        btn.title = day;
+        btn.title = day === TODAY_NAME ? `${day} (Today)` : day;
+
+        const lbl = document.createElement("span");
+        lbl.textContent = day.slice(0, 3);
+        btn.appendChild(lbl);
+
+        if (day === TODAY_NAME) {
+          const dot = document.createElement("span");
+          dot.className = "today-dot";
+          btn.appendChild(dot);
+        }
+
         btn.onclick = () => {
           activeDay = day;
+          editingTimeId = null;
           renderDayBar();
           renderDaily();
         };
@@ -657,37 +1233,63 @@
       });
     }
 
+    function renderProgress(tasks) {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.checked).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById("progressText").textContent = `${done} / ${total} completed (${pct}%)`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
     function renderDaily() {
-      document.getElementById("dailyHeading").textContent = `${activeDay} — Full Day Routine`;
+      const modeNames = { regular: "Regular", holiday: "Holiday / Self-Study", exam: "Exam Time" };
+      const suffix = activeDay === TODAY_NAME ? " (Today)" : "";
+      document.getElementById("dailyHeading").textContent = `${activeDay}${suffix} — ${modeNames[activeMode]}`;
+
+      const tasks = getCurrentTasks();
+      renderProgress(tasks);
+
       const container = document.getElementById("timeline");
       container.innerHTML = "";
-      const tasks = loadDayTasks(activeDay);
 
       tasks.forEach(task => {
         const card = document.createElement("div");
-        card.className = "task-card";
+        card.className = "task-card" + (task.checked ? " checked" : "");
         card.style.background = hexToPastel(task.color);
         card.style.borderLeftColor = task.color;
+
+        const top = document.createElement("div");
+        top.className = "task-top";
 
         const main = document.createElement("div");
         main.className = "task-main";
 
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.className = "task-chk";
+        chk.checked = !!task.checked;
+        chk.onchange = () => toggleTaskCheck(task.id);
+
         const timeEl = document.createElement("span");
         timeEl.className = "task-time";
         timeEl.textContent = formatRange(task.start, task.end);
+        timeEl.title = "Tap to edit time";
+        timeEl.onclick = () => {
+          editingTimeId = editingTimeId === task.id ? null : task.id;
+          renderDaily();
+        };
 
         const titleEl = document.createElement("span");
         titleEl.className = "task-title";
         titleEl.textContent = task.title;
-        if (!task.fixed) {
-          titleEl.contentEditable = "true";
-          titleEl.onblur = () => updateTaskTitle(task.id, titleEl.textContent.trim());
-        }
+        titleEl.contentEditable = "true";
+        titleEl.onblur = () => updateTaskTitle(task.id, titleEl.textContent.trim());
 
         const tagEl = document.createElement("span");
         tagEl.className = "task-tag";
         tagEl.textContent = task.tag;
 
+        main.appendChild(chk);
         main.appendChild(timeEl);
         main.appendChild(titleEl);
         main.appendChild(tagEl);
@@ -703,23 +1305,49 @@
         colorPicker.onchange = (e) => updateTaskColor(task.id, e.target.value);
         controls.appendChild(colorPicker);
 
-        if (task.fixed) {
-          const lock = document.createElement("span");
-          lock.className = "lock-badge";
-          lock.textContent = "FIXED";
-          controls.appendChild(lock);
-        } else {
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "del-btn";
-          del.textContent = "✕";
-          del.title = "Delete task";
-          del.onclick = () => deleteTask(task.id);
-          controls.appendChild(del);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.title = "Remove from this day";
+        del.onclick = () => deleteTask(task.id);
+        controls.appendChild(del);
+
+        top.appendChild(main);
+        top.appendChild(controls);
+        card.appendChild(top);
+
+        if (editingTimeId === task.id) {
+          const editBar = document.createElement("div");
+          editBar.className = "time-edit-bar";
+
+          const sIn = document.createElement("input");
+          sIn.type = "time";
+          sIn.value = task.start;
+
+          const eIn = document.createElement("input");
+          eIn.type = "time";
+          eIn.value = task.end || "";
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn btn-blue";
+          saveBtn.textContent = "Save Time";
+          saveBtn.onclick = () => updateTaskTime(task.id, sIn.value, eIn.value);
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn btn-light";
+          cancelBtn.textContent = "Cancel";
+          cancelBtn.onclick = () => { editingTimeId = null; renderDaily(); };
+
+          editBar.appendChild(sIn);
+          editBar.appendChild(eIn);
+          editBar.appendChild(saveBtn);
+          editBar.appendChild(cancelBtn);
+          card.appendChild(editBar);
         }
 
-        card.appendChild(main);
-        card.appendChild(controls);
         container.appendChild(card);
       });
     }
@@ -732,87 +1360,331 @@
       if (!start || !title) return;
 
       const auto = detectAutoStyle(title);
-      const chosenColor = manualColorPicked
-        ? document.getElementById("colorInput").value
-        : auto.color;
+      const chosenColor = manualColorPicked ? document.getElementById("colorInput").value : auto.color;
 
-      const tasks = loadDayTasks(activeDay);
+      const tasks = getCurrentTasks();
       tasks.push({
         id: "t-" + Date.now(),
-        start: start,
-        end: end,
-        title: title,
+        start,
+        end,
+        title,
         color: chosenColor,
         tag: auto.tag,
-        fixed: false
+        fixed: false,
+        checked: false
       });
 
-      saveDayTasks(activeDay, tasks);
+      saveCurrentTasks(tasks);
       document.getElementById("taskInput").value = "";
       manualColorPicked = false;
       renderDaily();
     }
 
+    function toggleTaskCheck(id) {
+      const tasks = getCurrentTasks();
+      const item = tasks.find(t => t.id === id);
+      if (item) {
+        item.checked = !item.checked;
+        saveCurrentTasks(tasks);
+        renderDaily();
+      }
+    }
+
+    function clearTicks() {
+      const tasks = getCurrentTasks();
+      tasks.forEach(t => { t.checked = false; });
+      saveCurrentTasks(tasks);
+      renderDaily();
+    }
+
+    function updateTaskTime(id, newStart, newEnd) {
+      if (!newStart) return;
+      const tasks = getCurrentTasks();
+      const item = tasks.find(t => t.id === id);
+      if (item) {
+        item.start = newStart;
+        item.end = newEnd;
+        saveCurrentTasks(tasks);
+      }
+      editingTimeId = null;
+      renderDaily();
+    }
+
     function updateTaskTitle(id, newTitle) {
       if (!newTitle) return;
-      const tasks = loadDayTasks(activeDay);
+      const tasks = getCurrentTasks();
       const item = tasks.find(t => t.id === id);
       if (item) {
         item.title = newTitle;
-        const auto = detectAutoStyle(newTitle);
-        item.tag = auto.tag;
-        saveDayTasks(activeDay, tasks);
+        if (!item.fixed) item.tag = detectAutoStyle(newTitle).tag;
+        saveCurrentTasks(tasks);
         renderDaily();
       }
     }
 
     function updateTaskColor(id, newColor) {
-      const tasks = loadDayTasks(activeDay);
+      const tasks = getCurrentTasks();
       const item = tasks.find(t => t.id === id);
       if (item) {
         item.color = newColor;
-        saveDayTasks(activeDay, tasks);
+        saveCurrentTasks(tasks);
         renderDaily();
       }
     }
 
     function deleteTask(id) {
-      const tasks = loadDayTasks(activeDay).filter(t => t.id !== id);
-      saveDayTasks(activeDay, tasks);
+      const tasks = getCurrentTasks().filter(t => t.id !== id);
+      saveCurrentTasks(tasks);
       renderDaily();
     }
 
     function resetCurrentDay() {
-      if (confirm(`Reset ${activeDay} back to default?`)) {
-        localStorage.removeItem(STORAGE_PREFIX + activeDay);
+      if (confirm(`Reset ${activeDay} (${activeMode} mode) back to default?`)) {
+        delete dailyStore[`${activeMode}_${activeDay}`];
+        saveJSON(KEY_DAILY, dailyStore);
+        editingTimeId = null;
         renderDaily();
       }
     }
 
+    /* ---------- DATE PLANNER & DEADLINE BANNER ---------- */
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getCountdownBadge(dateStr, isDone) {
+      if (isDone) return { text: "Completed", cls: "pill-ok", diff: 9999 };
+      const now = new Date();
+      const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const targetMid = new Date(y, m - 1, d);
+      const diff = Math.round((targetMid - todayMid) / (1000 * 60 * 60 * 24));
+
+      if (diff < 0) return { text: `Overdue ${Math.abs(diff)}d`, cls: "pill-over", diff };
+      if (diff === 0) return { text: "Today", cls: "pill-soon", diff };
+      if (diff === 1) return { text: "Tomorrow", cls: "pill-soon", diff };
+      if (diff <= 3) return { text: `${diff} days left`, cls: "pill-soon", diff };
+      return { text: `${diff} days left`, cls: "pill-ok", diff };
+    }
+
+    function formatDisplayDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function renderDeadlineBanner() {
+      const banner = document.getElementById("deadlineBanner");
+      const pending = plansData.filter(p => !p.done).sort((a, b) => a.date.localeCompare(b.date));
+      if (pending.length === 0) {
+        banner.classList.remove("show");
+        return;
+      }
+      const next = pending[0];
+      const cd = getCountdownBadge(next.date, false);
+      document.getElementById("deadlineText").textContent = `Next Target: ${next.title} (${next.subject})`;
+      const pill = document.getElementById("deadlinePill");
+      pill.textContent = cd.text;
+      pill.className = "pill " + cd.cls;
+      banner.classList.toggle("urgent", cd.diff <= 1);
+      banner.classList.add("show");
+    }
+
+    function setPlanFilter(flt) {
+      planFilter = flt;
+      document.getElementById("fltAll").classList.toggle("active", flt === "all");
+      document.getElementById("fltPending").classList.toggle("active", flt === "pending");
+      document.getElementById("fltDone").classList.toggle("active", flt === "done");
+      renderPlanner();
+    }
+
+    function addPlanItem(e) {
+      e.preventDefault();
+      const date = document.getElementById("planDate").value;
+      const type = document.getElementById("planType").value;
+      const subject = document.getElementById("planSubject").value;
+      const title = document.getElementById("planTitle").value.trim();
+      if (!date || !title) return;
+
+      plansData.push({ id: "p-" + Date.now(), date, type, subject, title, done: false });
+      plansData.sort((a, b) => a.date.localeCompare(b.date));
+      saveJSON(KEY_PLANS, plansData);
+      document.getElementById("planTitle").value = "";
+      renderPlanner();
+    }
+
+    function togglePlanDone(id) {
+      const item = plansData.find(p => p.id === id);
+      if (item) {
+        item.done = !item.done;
+        saveJSON(KEY_PLANS, plansData);
+        renderPlanner();
+      }
+    }
+
+    function deletePlan(id) {
+      plansData = plansData.filter(p => p.id !== id);
+      saveJSON(KEY_PLANS, plansData);
+      renderPlanner();
+    }
+
+    function renderPlanner() {
+      renderDeadlineBanner();
+      const pendingCount = plansData.filter(p => !p.done).length;
+      const doneCount = plansData.length - pendingCount;
+      document.getElementById("planSummary").innerHTML =
+        `<strong>${pendingCount}</strong> Pending • <strong>${doneCount}</strong> Completed`;
+
+      const filtered = plansData.filter(p => {
+        if (planFilter === "pending") return !p.done;
+        if (planFilter === "done") return p.done;
+        return true;
+      });
+
+      const listEl = document.getElementById("planList");
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No plans here yet. Add a syllabus target, exam date, or assignment above.</div>`;
+        return;
+      }
+
+      filtered.forEach(plan => {
+        const card = document.createElement("div");
+        card.className = "plan-card" + (plan.done ? " done" : "");
+        card.style.borderLeftColor = PLAN_COLORS[plan.type] || "#2563eb";
+
+        const left = document.createElement("div");
+        left.className = "plan-left";
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.className = "task-chk";
+        chk.checked = plan.done;
+        chk.onchange = () => togglePlanDone(plan.id);
+
+        const info = document.createElement("div");
+        info.className = "plan-info";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "plan-title";
+        titleEl.textContent = plan.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "plan-meta";
+
+        const datePill = document.createElement("span");
+        datePill.className = "pill pill-date";
+        datePill.textContent = formatDisplayDate(plan.date);
+
+        const cd = getCountdownBadge(plan.date, plan.done);
+        const cdPill = document.createElement("span");
+        cdPill.className = "pill " + cd.cls;
+        cdPill.textContent = cd.text;
+
+        const catPill = document.createElement("span");
+        catPill.className = "pill pill-cat";
+        catPill.textContent = `${plan.subject} • ${plan.type}`;
+
+        metaEl.appendChild(datePill);
+        metaEl.appendChild(cdPill);
+        metaEl.appendChild(catPill);
+
+        info.appendChild(titleEl);
+        info.appendChild(metaEl);
+        left.appendChild(chk);
+        left.appendChild(info);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "✕";
+        del.onclick = () => deletePlan(plan.id);
+
+        card.appendChild(left);
+        card.appendChild(del);
+        listEl.appendChild(card);
+      });
+    }
+
+    /* ---------- BACKUP / RESTORE ---------- */
+    function exportBackup() {
+      const payload = {
+        version: 4,
+        exportedAt: new Date().toISOString(),
+        weeklyData,
+        dailyStore,
+        plansData,
+        meta
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `MU_Routine_Backup_${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.weeklyData) { weeklyData = data.weeklyData; saveJSON(KEY_WEEKLY, weeklyData); }
+          if (data.dailyStore) { dailyStore = data.dailyStore; saveJSON(KEY_DAILY, dailyStore); }
+          if (data.plansData) { plansData = data.plansData; saveJSON(KEY_PLANS, plansData); }
+          renderWeekly();
+          renderDaily();
+          renderPlanner();
+          alert("Backup restored successfully.");
+        } catch (err) {
+          alert("Invalid backup file.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    /* ---------- TABS & EXPORT ---------- */
     function switchTab(tab) {
+      if (!["weekly", "daily", "planner"].includes(tab)) tab = "daily";
+      activeTab = tab;
+      meta.tab = tab;
+      saveJSON(KEY_META, meta);
+
       document.getElementById("btnWeekly").classList.toggle("active", tab === "weekly");
       document.getElementById("btnDaily").classList.toggle("active", tab === "daily");
+      document.getElementById("btnPlanner").classList.toggle("active", tab === "planner");
+
       document.getElementById("panelWeekly").classList.toggle("active", tab === "weekly");
       document.getElementById("panelDaily").classList.toggle("active", tab === "daily");
+      document.getElementById("panelPlanner").classList.toggle("active", tab === "planner");
     }
 
     function downloadPNG() {
       if (typeof html2canvas === "undefined") {
-        alert("Connect to the internet once to download PNG, or use Print / PDF.");
+        alert("Connect to the internet once to download PNG, or use PDF.");
         return;
       }
       const target = document.getElementById("captureArea");
       html2canvas(target, { scale: 2, backgroundColor: "#ffffff" }).then(canvas => {
         const link = document.createElement("a");
-        link.download = `MU_Routine_${activeDay}.png`;
+        link.download = `MU_${activeTab}_${activeDay}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
       });
     }
 
+    /* ---------- INIT ---------- */
+    document.getElementById("planDate").value = getTodayISO();
     renderWeekly();
     renderDayBar();
-    renderDaily();
+    switchMode(activeMode);
+    renderPlanner();
+    switchTab(activeTab);
   </script>
 </body>
 </html>
